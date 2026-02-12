@@ -17,14 +17,26 @@ fetch('https://pokeapi.co/api/v2/pokemon/pikachu')
 ```
 
 **Your Answer:**
+The bug is you didn’t **return** the promise from `response.json()`, so the next `.then()` receives `undefined`. Fix it by returning `response.json()` (or `readingPromise`).
 
+```js
+fetch('https://pokeapi.co/api/v2/pokemon/pikachu')
+  .then((response) => {
+    if (!response.ok) throw Error(`Fetch failed.`);
+    return response.json();
+  })
+  .then((data) => {
+    console.log(data);
+  })
+  .catch((error) => console.error(error.message));
+```
 
 ## Question 2: Development Servers and CORS
 
 A student opens their `index.html` file directly in the browser (using the `file://` protocol). Their `<script type="module">` tag and `fetch()` call both fail. Explain why, and what they should do instead.
 
 **Your Answer:**
-
+`file://` doesn’t run your page from a real web origin, so the browser blocks ES modules and `fetch()` requests because of security rules (CORS/origin restrictions). They should run the project with a local dev server (so it loads from `http://localhost/...`) like VS Code Live Server, Vite, or `python -m http.server`.
 
 ## Question 3: The `fetch` Response Object
 
@@ -36,7 +48,7 @@ const data = await response.json();
 ```
 
 **Your Answer:**
-
+Because `fetch()` only goes to `.catch()` for **network errors** (like no connection). But HTTP errors like **404/401/500** still resolve with a `response` object. Checking `response.ok` catches those failed HTTP statuses so you can throw an error before trying to parse the body (which could be empty/not JSON).
 
 
 ## Question 4: Async/Await Conversion
@@ -61,8 +73,18 @@ const getJoke = () => {
 
 **Your Answer:**
 
-
-
+```js
+const getJoke = async () => {
+  try {
+    const response = await fetch('https://v2.jokeapi.dev/joke/Programming?type=twopart');
+    if (!response.ok) throw Error(`Fetch failed. ${response.status}`);
+    const data = await response.json();
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
+};
+```
 ## Question 5: `event.preventDefault()` and Form Handling
 
 A student writes a form handler but the data never displays. Their code:
@@ -77,23 +99,22 @@ form.addEventListener('submit', (event) => {
 What is wrong? What happens when they click submit, and how do they fix it?
 
 **Your Answer:**
-
-
+They forgot `event.preventDefault()`. When they click submit, the form does its default action (page reload), which wipes out the DOM update. Fix: call `event.preventDefault()` at the start of the submit handler.
 
 ## Question 6: Putting It All Together
 
 The steps below describe how to build a form that fetches Pokemon data from `https://pokeapi.co/api/v2/pokemon/{name}` based on the name entered in the form and displays the pokemon's data on the page. The steps are listed in a **random order**. Rearrange them into the correct sequence.
 
-- A. Parse the response body with `await response.json()`
-- B. Call `event.preventDefault()` to stop the page from reloading
-- C. Check `response.ok` and throw an error if the response failed
-- D. Update the DOM with the Pokemon's data
-- E. Add a `'submit'` event listener to the form
-- F. Handle errors in the `catch` block (display an error message)
-- G. Extract the Pokemon name from the form input
-- H. Send a GET request with `fetch()` using the Pokemon name in the URL
-- I. Reset the form with `form.reset()`
-- J. Create the HTML form with a name input and output elements for displaying results
+* A. Parse the response body with `await response.json()`
+* B. Call `event.preventDefault()` to stop the page from reloading
+* C. Check `response.ok` and throw an error if the response failed
+* D. Update the DOM with the Pokemon's data
+* E. Add a `'submit'` event listener to the form
+* F. Handle errors in the `catch` block (display an error message)
+* G. Extract the Pokemon name from the form input
+* H. Send a GET request with `fetch()` using the Pokemon name in the URL
+* I. Reset the form with `form.reset()`
+* J. Create the HTML form with a name input and output elements for displaying results
 
 **Your Answer:**
-
+J → E → B → G → H → C → A → D → I → F
